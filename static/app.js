@@ -1,4 +1,3 @@
-const storageKey = 'po-planu.tasks.v1';
 const form = document.querySelector('form');
 const titleInput = document.querySelector('#title');
 const list = document.querySelector('ul');
@@ -8,39 +7,50 @@ const empty = document.querySelector('#empty');
 const warning = document.querySelector('#warning');
 const progress = document.querySelector('progress');
 let filter = 'all';
-let canSave = true;
-let tasks = loadTasks();
+let tasks = [];
+let busy = false;
+let loaded = false;
 
-function showWarning(message) {
-  warning.textContent = message;
-  warning.hidden = false;
+async function request(path = '', method = 'GET', data) {
+  const response = await fetch('/api/tasks' + path, {
+    method,
+    headers: data ? { 'Content-Type': 'application/json' } : {},
+    body: JSON.stringify(data),
+  });
+  if (!response.ok) throw new Error(String(response.status));
+  if (response.status !== 204) return response.json();
+}
+
+async function run(action) {
+  if (busy) return;
+  busy = true;
+  form.querySelector('button').disabled = true;
+  list.setAttribute('aria-busy', 'true');
+  warning.hidden = true;
+  try {
+    await action();
+  } catch (error) {
+    warning.querySelector('span').textContent = error.message === '404'
+      ? 'Задача уже удалена. Обновите список.'
+      : 'Не удалось получить ответ от сервера. Проверьте соединение и обновите список.';
+    warning.hidden = false;
+    if (!loaded) document.querySelector('#summary').textContent = 'Нет связи';
+  } finally {
+    busy = false;
+    form.querySelector('button').disabled = !loaded;
+    list.setAttribute('aria-busy', 'false');
+    if (loaded) render();
+  }
 }
 
 function loadTasks() {
-  try {
-    const data = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
-    if (!Array.isArray(data) || !data.every(task =>
-      typeof task?.title === 'string' && typeof task.done === 'boolean'
-    )) throw new Error('Invalid task list');
-    return data;
-  } catch {
-    canSave = false;
-    showWarning('Не удалось загрузить список. Новые задачи будут доступны до перезагрузки страницы.');
-    return [];
-  }
+  return run(async () => {
+    tasks = await request();
+    loaded = true;
+  });
 }
 
-function saveAndRender() {
-  if (canSave) {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(tasks));
-      warning.hidden = true;
-    } catch {
-      showWarning('Не удалось сохранить изменения. При перезагрузке они могут потеряться.');
-    }
-  }
-  render();
-}
+warning.querySelector('button').addEventListener('click', loadTasks);
 
 function createRow(task) {
   const row = template.content.firstElementChild.cloneNode(true);
@@ -48,12 +58,19 @@ function createRow(task) {
   const remove = row.querySelector('button');
   row.querySelector('span').textContent = task.title;
   checkbox.checked = task.done;
-  checkbox.addEventListener('change', () => toggleTask(task, checkbox.checked));
-  remove.setAttribute('aria-label', 'Удалить задачу «' + task.title + '»');
-  remove.addEventListener('click', () => {
-    tasks = tasks.filter(item => item !== task);
-    saveAndRender();
+  checkbox.addEventListener('change', () => {
+    const done = checkbox.checked;
+    checkbox.checked = task.done;
+    run(async () => {
+      const updated = await request('/' + task.id, 'PATCH', { done });
+      task.done = updated.done;
+    });
   });
+  remove.setAttribute('aria-label', 'Удалить задачу «' + task.title + '»');
+  remove.addEventListener('click', () => run(async () => {
+    await request('/' + task.id, 'DELETE');
+    tasks = tasks.filter(item => item !== task);
+  }));
   return row;
 }
 
@@ -97,26 +114,24 @@ form.addEventListener('submit', event => {
     titleInput.reportValidity();
     return;
   }
-  tasks.unshift({ title, done: false });
-  if (filter === 'done') filter = 'all';
-  titleInput.value = '';
-  saveAndRender();
-  titleInput.focus();
+  if (!loaded || busy) return;
+  run(async () => {
+    const task = await request('', 'POST', { title });
+    tasks.unshift(task);
+    if (filter === 'done') filter = 'all';
+    if (titleInput.value.trim() === title) titleInput.value = '';
+    titleInput.focus();
+  });
 });
 
 for (const button of filters) {
   button.addEventListener('click', () => {
     filter = button.dataset.filter;
-    render();
+    if (loaded) render();
   });
 }
 
 const today = new Date();
 const time = document.querySelector('time');
 time.textContent = today.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' });
-render();
-
-function toggleTask(task, checked) {
-  task.done = checked;
-  saveAndRender();
-}
+loadTasks();

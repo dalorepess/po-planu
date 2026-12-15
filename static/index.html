@@ -19,21 +19,24 @@
   <main>
     <div class="heading">
       <h1>Мои задачи</h1>
-      <span id="summary" aria-live="polite"></span>
+      <span id="summary" aria-live="polite">Загрузка…</span>
     </div>
     <progress aria-label="Выполнено" max="1" value="0"></progress>
     <form>
       <input id="title" aria-label="Новая задача" placeholder="Что нужно сделать?" maxlength="300" autocomplete="off" required>
       <button class="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>Добавить</button>
     </form>
-    <p id="warning" role="alert" hidden></p>
+    <div id="warning" role="alert" hidden>
+      <span></span>
+      <button type="button">Обновить список</button>
+    </div>
     <div class="filters" role="group" aria-label="Показать задачи">
       <button data-filter="all" aria-pressed="true">Все <span></span></button>
       <button data-filter="active" aria-pressed="false">Активные <span></span></button>
       <button data-filter="done" aria-pressed="false">Выполненные <span></span></button>
     </div>
     <ul></ul>
-    <div id="empty">
+    <div id="empty" hidden>
       <img src="plane.svg" alt="" width="210" height="110">
       <h2>Пока задач нет</h2>
       <p>Добавьте первую задачу в поле выше</p>
@@ -49,7 +52,7 @@
   </main>
   <footer>
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>
-    Задачи хранятся в этом браузере
+    Доступ к списку привязан к этому браузеру
   </footer>
 </body>
 </html>

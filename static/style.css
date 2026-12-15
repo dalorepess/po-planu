@@ -79,3 +79,6 @@ footer svg { width: 16px }
   .filters span, .date svg, .add svg { display: none }
   h1 { font-size: 21px }
 }
+button:disabled, ul[aria-busy=true] { opacity: .6; cursor: wait }
+ul[aria-busy=true] li { pointer-events: none }
+#warning button { display: inline-flex; color: var(--purple); text-decoration: underline }
