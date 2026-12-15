@@ -6,53 +6,62 @@
   <title>По плану — список задач</title>
   <link rel="icon" href="logo.svg">
   <link rel="stylesheet" href="style.css">
-  <script defer src="app.js"></script>
+  <script type="module" src="app.js"></script>
 </head>
 <body>
-  <header>
-    <strong><img src="logo.svg" width="36" height="36" alt="">По плану</strong>
-    <div class="date">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>
-      <time></time>
-    </div>
-  </header>
+  <aside>
+    <header><strong><img src="logo.svg" width="34" height="34" alt="">По плану</strong>
+      <button id="theme" aria-label="Тёмная тема" aria-pressed="false"></button>
+    </header>
+    <nav aria-label="Разделы"></nav>
+    <section class="calendar" aria-label="Календарь">
+      <div class="month"><b></b><button id="prev" aria-label="Предыдущий месяц">‹</button><button id="next" aria-label="Следующий месяц">›</button></div>
+      <div class="days"></div>
+    </section>
+    <small id="storage">Список привязан к этому браузеру</small>
+  </aside>
   <main>
-    <div class="heading">
-      <h1>Мои задачи</h1>
-      <span id="summary" aria-live="polite">Загрузка…</span>
-    </div>
-    <progress aria-label="Выполнено" max="1" value="0"></progress>
-    <form>
+    <section class="hero">
+      <time></time>
+      <h1>Все задачи</h1>
+      <div id="summary" aria-live="polite">Загрузка…</div>
+      <progress aria-label="Выполнено" max="1" value="0"></progress>
+    </section>
+    <form id="create">
       <input id="title" aria-label="Новая задача" placeholder="Что нужно сделать?" maxlength="300" autocomplete="off" required>
-      <button class="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>Добавить</button>
+      <div class="options">
+        <label class="date"><span>Срок</span><input aria-label="Срок" type="date" name="due" max="9999-12-31"></label>
+        <select name="priority" aria-label="Приоритет"></select>
+        <button class="primary" disabled>＋ Добавить</button>
+      </div>
     </form>
-    <div id="warning" role="alert" hidden>
-      <span></span>
-      <button type="button">Обновить список</button>
-    </div>
-    <div class="filters" role="group" aria-label="Показать задачи">
-      <button data-filter="all" aria-pressed="true">Все <span></span></button>
-      <button data-filter="active" aria-pressed="false">Активные <span></span></button>
-      <button data-filter="done" aria-pressed="false">Выполненные <span></span></button>
+    <div id="warning" role="alert" hidden><span></span> <button>Обновить список</button></div>
+    <div class="toolbar">
+      <h2>Список задач</h2>
+      <select id="sort" aria-label="Сортировка">
+        <option value="new">Сначала новые</option><option value="due">По сроку</option><option value="priority">По приоритету</option>
+      </select>
     </div>
     <ul></ul>
-    <div id="empty" hidden>
-      <img src="plane.svg" alt="" width="210" height="110">
-      <h2>Пока задач нет</h2>
-      <p>Добавьте первую задачу в поле выше</p>
-    </div>
+    <div id="empty" hidden><img src="plane.svg" alt="" width="182"><h3></h3><p></p></div>
     <template>
       <li>
-        <label><input type="checkbox"><span></span></label>
-        <button class="delete" title="Удалить задачу">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 13q0 2 2 2h8q2 0 2-2l1-13M10 10v7m4-7v7"/></svg>
-        </button>
+        <input type="checkbox">
+        <div class="info"><span></span><div class="tags"></div></div>
+        <button class="edit"></button><button class="delete"></button>
       </li>
     </template>
   </main>
-  <footer>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>
-    Доступ к списку привязан к этому браузеру
-  </footer>
+  <dialog aria-labelledby="editTitle">
+    <form id="edit">
+      <h2 id="editTitle">Изменить задачу</h2>
+      <input required maxlength="300" name="title" aria-label="Название">
+      <input type="date" name="due" aria-label="Срок" max="9999-12-31">
+      <select name="priority" aria-label="Приоритет"></select>
+      <p role="alert"></p>
+      <div class="options"><button type="button">Отмена</button><button class="primary">Сохранить</button></div>
+    </form>
+  </dialog>
+  <div id="toast" role="status" hidden>Задача удалена <button>Отменить</button></div>
 </body>
 </html>

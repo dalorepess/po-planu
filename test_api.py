@@ -54,3 +54,15 @@ def test_restart(tmp_path, monkeypatch):
         cookies = first.cookies
     with TestClient(main.app, cookies=cookies) as second:
         assert second.get("/api/tasks").json() == [task]
+
+
+def test_edit(client):
+    task = client.post("/api/tasks", json={"title": "Сделать"}).json()
+    path = f"/api/tasks/{task['id']}"
+    data = {"title": "Проверить", "priority": 3, "due": "2028-02-29"}
+    assert TestClient(main.app).put(path, json=data).status_code == 404
+    client.patch(path, json={"done": True})
+    assert client.put(path, json=data).json() == {**task, **data, "done": True}
+    for invalid in ({"due": "2027-02-29"}, {"priority": 4}, {"owner": "new"}):
+        assert client.put(path, json={**data, **invalid}).status_code == 422
+    assert client.put(path, json={"title": "Без срока"}).json()["due"] is None
