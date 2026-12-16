@@ -1,5 +1,9 @@
 # По плану
 
+[**Открыть демо**](https://dalorepess.github.io/po-planu/) · [Тесты в GitHub Actions](https://github.com/dalorepess/po-planu/actions/workflows/check.yml)
+
+В демо задачи сохраняются в браузере через IndexedDB. Для проверки серверной версии с SQLite используйте Docker Compose.
+
 Планировщик без регистрации на FastAPI, SQLite и JavaScript. Можно быстро записать задачу по Enter, выбрать срок и приоритет, а затем открыть список на нужный день.
 
 ![Список задач, календарь и прогресс](docs/desktop.png)
